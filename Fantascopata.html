@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fantascopata</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#fff;
+  --ink:#2b0714;
+  --red:#b5103c;
+  --red-dark:#8e0c2e;
+  --soft:#ffe1e9;
+  --mute:#7a3f51;
+  --yel:#ffd32a;
+  --link:#b5103c;
+  --ok:#0f766e;
+  --bg:light-dark(#fff,#21060f);
+  --ink:light-dark(#2b0714,#ffeaf0);
+  --soft:light-dark(#ffe1e9,#42101f);
+  --mute:light-dark(#7a3f51,#e0a3b4);
+  --link:light-dark(#b5103c,#ff8eaa);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#21060f;--ink:#ffeaf0;--soft:#42101f;--mute:#e0a3b4;--link:#ff8eaa;
+  }
+}
+:root[data-theme=light]{color-scheme:light;--bg:#fff;--ink:#2b0714;--soft:#ffe1e9;--mute:#7a3f51;--link:#b5103c}
+:root[data-theme=dark]{color-scheme:dark;--bg:#21060f;--ink:#ffeaf0;--soft:#42101f;--mute:#e0a3b4;--link:#ff8eaa}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Lilita One",Rubik,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:30px}
+h3{font-size:21px}
+p{margin:6px 0 14px;max-width:65ch}
+button,input,select,textarea{font:inherit;color:inherit;min-height:44px;border-radius:12px;border:2px solid var(--soft);background:var(--bg);padding:8px 14px}
+button{cursor:pointer;font-weight:700;transition:transform .1s ease,opacity .15s ease}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+input,select,textarea{width:100%}
+input[type=checkbox]{width:22px;height:22px;min-height:22px;accent-color:var(--red);cursor:pointer;flex:0 0 auto}
+.go{background:var(--red);color:#fff;border-color:var(--red)}
+.go:hover:not(:disabled){background:var(--red-dark);border-color:var(--red-dark)}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+
+main,header>div{max-width:860px;margin:auto;padding-inline:16px}
+main{padding-block:24px 64px}
+[hidden]{display:none!important}
+
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>.g{flex:1 1 130px}
+.li{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:2px solid var(--soft)}
+.li>.g{flex:1}
+small{color:var(--mute);font-size:14px;display:block}
+.n{font:26px "Lilita One",sans-serif;font-variant-numeric:tabular-nums}
+.x{border:0;background:none;color:var(--link);padding:8px}
+.box{background:var(--soft);border-radius:18px;padding:16px;margin:18px 0}
+.err{color:var(--red);font-weight:700;margin:8px 0 0}
+:root[data-theme=dark] .err{color:#ff8eaa}
+
+/* Banner modalità locale */
+.local-banner{background:var(--yel);color:#2b0714;padding:8px 14px;font-size:13px;font-weight:700;text-align:center}
+
+/* Header & Navigation */
+header{background:var(--red);color:#fff;padding-top:16px}
+.htop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+h1{font-size:clamp(34px,9vw,50px)}
+header p{margin:2px 0 10px;color:#ffeaf0}
+.theme-btn{border:2px solid #ffffff44;background:#00000022;color:#fff;min-height:38px;padding:4px 12px;font-size:14px;border-radius:999px;flex-shrink:0}
+
+.ubar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0 12px;border-top:1px solid #ffffff30;font-size:14px}
+.ubar .pill{background:#00000026;color:#fff;border-radius:999px;padding:4px 11px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.ubar .code-btn{background:var(--yel);color:#2b0714;border:0;min-height:34px;padding:4px 11px;border-radius:999px;font-size:13px;font-weight:700}
+.ubar .ubtn{background:#ffffff22;color:#fff;border:0;min-height:34px;padding:4px 11px;border-radius:999px;font-size:13px}
+.ubar .sync{font-size:12px;padding:4px 10px;border-radius:999px;background:#00000033;color:#ffeaf0;font-weight:700}
+.ubar .sync.live{background:#0f766e;color:#fff}
+.ubar .sync.saving{background:var(--yel);color:#2b0714}
+.ubar .spacer{flex:1 1 auto}
+
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:4px}
+nav button{border:0;border-radius:12px 12px 0 0;background:none;color:#fff;padding:8px 2px;font-size:15px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+
+/* Auth Card */
+.card{max-width:440px;margin:10px auto;background:var(--soft);border-radius:22px;padding:20px}
+.tabs2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.tabs2 button{background:var(--bg);border:2px solid transparent}
+.tabs2 button[aria-selected=true]{background:var(--red);color:#fff}
+.field-grp{margin-bottom:14px}
+.field-grp label{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+.pw-wrap{position:relative;display:flex;align-items:center}
+.pw-wrap input{padding-right:48px}
+.pw-eye{position:absolute;right:4px;border:0;background:none;min-height:36px;width:40px;padding:0;display:grid;place-items:center;color:var(--mute);border-radius:10px}
+.pw-eye:hover{color:var(--ink)}
+
+/* Lobby Cards */
+.lcard{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:2px solid var(--soft);border-radius:16px;padding:12px 14px;margin-top:10px;flex-wrap:wrap}
+.lcard b{font-size:18px;display:block}
+.badge{display:inline-block;background:var(--yel);color:#2b0714;border-radius:8px;padding:2px 8px;font-family:"Lilita One",sans-serif;font-size:15px;letter-spacing:.5px;margin-right:6px}
+
+/* Bed Field (Original Aesthetic) */
+.bed{position:relative;margin:16px 0;border-radius:26px;padding:16px;background:#7d2f1d;box-shadow:inset 0 -10px 0 #5a1e11}
+.sheet{border-radius:16px;overflow:hidden;background:repeating-linear-gradient(#ff8fab 0 56px,#ff809f 56px 112px);color:#2b0714}
+.pil{display:flex;justify-content:center;gap:10px;background:#fff;padding:12px}
+.pil i{height:42px;flex:0 1 150px;border-radius:18px 14px 20px 14px;background:linear-gradient(#fff,#ffdbe4);border:2px solid #f5b8c8}
+.field{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:26px 8px 30px;border-top:4px solid #fff;background:radial-gradient(circle at 50% 100%,transparent 0 68px,#fff 69px 72px,transparent 73px)}
+.pl{background:none;border:0;padding:4px;text-align:center;color:#2b0714}
+.pl:nth-child(2){margin-top:34px}
+.pl svg{width:min(84px,100%);display:block;margin:auto;filter:none}
+.pl b{display:block;background:#fff;border-radius:8px;font-size:14px;padding:3px 4px;overflow-wrap:anywhere}
+.pl span{display:inline-block;margin-top:4px;background:var(--yel);border-radius:8px;padding:0 10px;font:20px "Lilita One",sans-serif}
+
+/* Dialog */
+dialog{border:0;border-radius:22px;background:var(--bg);color:var(--ink);width:min(440px,calc(100% - 24px));padding:20px;max-height:88vh;overflow:auto}
+dialog::backdrop{background:#2b0714b0}
+.ev{display:flex;width:100%;justify-content:space-between;text-align:left;gap:10px;margin-top:8px;align-items:center}
+.ev b{font:20px "Lilita One",sans-serif}
+
+/* Toast */
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2b0714;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;box-shadow:0 8px 24px #00000044;z-index:999;pointer-events:none;opacity:0;transition:opacity .2s ease}
+.toast.show{opacity:1}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Banner informativo non bloccante per modalità locale -->
+<div id="localBanner" class="local-banner" hidden>
+  Modalità locale: inserisci la config Firebase in index.html per sincronizzare tra più dispositivi.
+</div>
+
+<header>
+  <div>
+    <div class="htop">
+      <div>
+        <h1>Fantascopata</h1>
+        <p>La lega degli amici, 18+. Solo soprannomi, mai chi c’era con voi.</p>
+      </div>
+      <button id="themeBtn" class="theme-btn" type="button" aria-label="Cambia tema">Tema</button>
+    </div>
+
+    <!-- Barra utente / lega -->
+    <div id="userBar" class="ubar" hidden>
+      <button id="lobbyBtn" class="ubtn" type="button" hidden>← Leghe</button>
+      <span class="pill" id="uNameBadge"></span>
+      <span class="pill" id="uLeagueBadge" hidden></span>
+      <button id="copyInviteBtn" class="code-btn" type="button" hidden title="Clicca per copiare il codice invito"></button>
+      <span id="syncBadge" class="sync" hidden>● Live</span>
+      <span class="spacer"></span>
+      <button id="logoutBtn" class="ubtn" type="button">Esci</button>
+    </div>
+
+    <!-- Navigazione 4 schede -->
+    <nav id="mainNav" role="tablist" hidden>
+      <button role="tab" data-t="g">Giornata</button>
+      <button role="tab" data-t="c">Classifica</button>
+      <button role="tab" data-t="a">Asta</button>
+      <button role="tab" data-t="r">Regole</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- Caricamento iniziale -->
+  <section id="loadingView">
+    <div class="box" style="text-align:center">
+      <h3>Caricamento...</h3>
+      <p style="margin:6px auto 0">Preparazione della lega in corso.</p>
+    </div>
+  </section>
+
+  <!-- Schermata Accesso / Registrazione (SOLO Nome utente + Password) -->
+  <section id="authView" hidden>
+    <div class="card">
+      <div class="tabs2" role="tablist">
+        <button id="tabLogin" type="button" role="tab" aria-selected="true">Accedi</button>
+        <button id="tabSignup" type="button" role="tab" aria-selected="false">Registrati</button>
+      </div>
+      <form id="authForm" novalidate>
+        <div class="field-grp">
+          <label for="authUser">Nome utente</label>
+          <input id="authUser" type="text" minlength="3" maxlength="20" placeholder="Es. IlConte_99" autocomplete="username" required>
+          <small>3–20 caratteri: lettere, numeri, punto, trattino o underscore.</small>
+        </div>
+        <div class="field-grp">
+          <label for="authPass">Password</label>
+          <div class="pw-wrap">
+            <input id="authPass" type="password" minlength="4" placeholder="Almeno 4 caratteri" autocomplete="current-password" required>
+            <button id="pwToggle" class="pw-eye" type="button" aria-label="Mostra password" title="Mostra/nascondi password">
+              <svg id="eyeIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button id="authSubmit" class="go" type="submit" style="width:100%;margin-top:6px">Accedi</button>
+        <p id="authErr" class="err" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Lobby delle Leghe -->
+  <section id="lobbyView" hidden>
+    <h2>Le tue leghe</h2>
+    <p>Apri una lega, creane una nuova o unisciti con il codice invito di un amico.</p>
+    <div id="leaguesList"></div>
+
+    <div class="box">
+      <h3>Unisciti con codice</h3>
+      <form id="joinForm" class="row" style="margin-top:10px">
+        <input id="joinCode" class="g" maxlength="6" placeholder="Codice invito (es. A7K9P2)" aria-label="Codice invito" style="text-transform:uppercase" required>
+        <button class="go" type="submit">Entra</button>
+      </form>
+      <p id="joinMsg" class="err" role="status"></p>
+    </div>
+
+    <div class="box">
+      <h3>Crea nuova lega</h3>
+      <form id="createForm" style="margin-top:10px">
+        <div class="field-grp">
+          <label for="newLeagueName">Nome della lega</label>
+          <input id="newLeagueName" maxlength="30" placeholder="Es. Lega del Venerdì Sera" required>
+        </div>
+        <label class="row" style="gap:10px;cursor:pointer;margin-bottom:12px">
+          <input id="useSeed" type="checkbox" checked>
+          <span>Carica dati di esempio (Real Materasso, Atletico Ma Non Troppo, Borussia Dormimale)</span>
+        </label>
+        <button class="go" type="submit" style="width:100%">Crea lega</button>
+        <p id="createMsg" class="err" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Scheda: Giornata -->
+  <section id="g" hidden>
+    <div class="row">
+      <button id="prev" type="button" aria-label="Giornata precedente">‹</button>
+      <h2 class="g" id="dt" style="text-align:center"></h2>
+      <button id="next" type="button" aria-label="Giornata successiva">›</button>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <label class="g">Squadra<select id="ts"></select></label>
+      <div><small>Punti giornata</small><span class="n" id="tp"></span></div>
+    </div>
+    <div class="bed">
+      <div class="sheet">
+        <div class="pil"><i></i><i></i></div>
+        <div class="field" id="field"></div>
+      </div>
+    </div>
+    <button id="fb" type="button">Cambia formazione</button>
+    <h3 style="margin-top:28px">Pagelle</h3>
+    <p>Tocca un giocatore per dargli bonus o malus.</p>
+    <div id="pag"></div>
+    <h3 style="margin-top:28px">Cronaca</h3>
+    <div id="log"></div>
+  </section>
+
+  <!-- Scheda: Classifica -->
+  <section id="c" hidden>
+    <h2>Classifica</h2>
+    <div id="cl"></div>
+    <h2 style="margin-top:32px">Bomber</h2>
+    <p>Quanti gol, in tutta la stagione.</p>
+    <div id="bo"></div>
+  </section>
+
+  <!-- Scheda: Asta -->
+  <section id="a" hidden>
+    <h2>Asta</h2>
+    <p>Ogni squadra ha 500 crediti e 5 posti in rosa.</p>
+    <form class="box" id="fa">
+      <div class="row">
+        <label class="g">Giocatore<select id="ap"></select></label>
+        <label class="g">Squadra<select id="at"></select></label>
+        <label class="g">Crediti<input id="ac" type="number" inputmode="numeric" min="1" max="500" value="50"></label>
+      </div>
+      <button class="go" type="submit" style="margin-top:12px;width:100%">Aggiudicato!</button>
+      <p id="ae" role="status" style="margin:8px 0 0"></p>
+    </form>
+    <div id="ro"></div>
+
+    <h3 style="margin-top:28px">Aggiungi</h3>
+    <form class="row" id="fp" style="margin-top:10px">
+      <input class="g" id="np" maxlength="16" placeholder="Soprannome giocatore" aria-label="Soprannome giocatore" required>
+      <button type="submit">Aggiungi giocatore</button>
+    </form>
+    <form class="row" id="ft" style="margin-top:10px">
+      <input class="g" id="nt" maxlength="24" placeholder="Nome squadra" aria-label="Nome squadra" required>
+      <button type="submit">Aggiungi squadra</button>
+    </form>
+
+    <h3 style="margin-top:28px">Lega (Backup JSON)</h3>
+    <p>Esporta o importa un backup manuale della lega in formato JSON.</p>
+    <div class="row">
+      <button id="cp" type="button">Copia codice</button>
+      <button id="nw" type="button">Svuota e inizia da zero</button>
+    </div>
+    <textarea id="code" rows="3" aria-label="Codice lega" placeholder="Incolla qui un codice lega JSON" style="margin-top:10px"></textarea>
+    <button id="im" type="button" style="margin-top:8px">Carica codice</button>
+    <p id="ms" role="status"></p>
+  </section>
+
+  <!-- Scheda: Regole -->
+  <section id="r" hidden>
+    <h2>Regole</h2>
+    <p>Si parte da 6 politico, anche per chi resta a casa. Si schierano 3 titolari e il capitano vale una volta e mezza.</p>
+    <div id="ru"></div>
+    <div class="box">
+      <h3>Fair play</h3>
+      <p style="margin-bottom:0">Gioca solo chi ha detto sì, e solo tra maggiorenni. Niente nomi, foto, voti o indizi su chi c’era: costa 5 punti. Chi insiste dopo un no prende il rosso e chiude la giornata a zero.</p>
+    </div>
+  </section>
+</main>
+
+<!-- Modale Bonus/Malus e Formazione -->
+<dialog id="dl" aria-labelledby="dh">
+  <div class="row">
+    <h2 id="dh" class="g"></h2>
+    <button id="dx" type="button">Chiudi</button>
+  </div>
+  <div id="db"></div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+/* ============================================================================
+   CONFIGURAZIONE FIREBASE PER GITHUB PAGES
+   Per abilitare la sincronizzazione multi-dispositivo su GitHub Pages:
+   1. Crea un progetto gratuito su https://console.firebase.google.com
+   2. Attiva "Cloud Firestore" (in modalità test o con regole sui percorsi artifacts/*)
+   3. Vai in Impostazioni progetto > Le tue app > Web e copia qui i valori.
+   Se lasci i segnaposto "INCOLLA_QUI_...", l'app funzionerà comunque subito
+   in modalità locale (localStorage) senza bloccarsi.
+   ============================================================================ */
+const GITHUB_FIREBASE_CONFIG = {
+  apiKey: "INCOLLA_QUI_API_KEY",
+  authDomain: "INCOLLA_QUI_AUTH_DOMAIN",
+  projectId: "INCOLLA_QUI_PROJECT_ID",
+  storageBucket: "INCOLLA_QUI_STORAGE_BUCKET",
+  messagingSenderId: "INCOLLA_QUI_MESSAGING_SENDER_ID",
+  appId: "INCOLLA_QUI_APP_ID"
+};
+
+/* ============================================================================
+   UTILITÀ GENERALI & HASH SHA-256 (Web Crypto + Fallback puro JS)
+   ============================================================================ */
+const $ = id => document.getElementById(id);
+const E = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+
+// Fallback SHA-256 in puro JavaScript per contesti non-HTTPS (es. file://)
+function sha256Fallback(ascii) {
+  const rightRotate = (v, a) => (v >>> a) | (v << (32 - a));
+  const maxWord = Math.pow(2, 32);
+  let result = "";
+  const words = [];
+  const asciiBitLength = ascii.length * 8;
+  let hash = sha256Fallback.h = sha256Fallback.h || [];
+  let k = sha256Fallback.k = sha256Fallback.k || [];
+  let primeCounter = k.length;
+  const isComposite = {};
+  for (let candidate = 2; primeCounter < 64; candidate++) {
+    if (!isComposite[candidate]) {
+      for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+      hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+      k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+    }
+  }
+  ascii += "\x80";
+  while (ascii.length % 64 - 56) ascii += "\x00";
+  for (let i = 0; i < ascii.length; i++) {
+    const j = ascii.charCodeAt(i);
+    words[i >> 2] |= j << ((3 - i) % 4) * 8;
+  }
+  words[words.length] = (asciiBitLength / maxWord) | 0;
+  words[words.length] = asciiBitLength;
+  for (let j = 0; j < words.length;) {
+    const w = words.slice(j, (j += 16));
+    const oldHash = hash;
+    hash = hash.slice(0, 8);
+    for (let i = 0; i < 64; i++) {
+      const w15 = w[i - 15], w2 = w[i - 2];
+      const a = hash[0], e = hash[4];
+      const temp1 = hash[7]
+        + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+        + ((e & hash[5]) ^ ((~e) & hash[6]))
+        + k[i]
+        + (w[i] = i < 16 ? w[i] : (
+          w[i - 16]
+          + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+          + w[i - 7]
+          + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+        ) | 0);
+      const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+        + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash = [(temp1 + temp2) | 0].concat(hash);
+      hash[4] = (hash[4] + temp1) | 0;
+    }
+    for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+  }
+  for (let i = 0; i < 8; i++) {
+    for (let j = 3; j + 1; j--) {
+      const b = (hash[i] >> (j * 8)) & 255;
+      result += (b < 16 ? "0" : "") + b.toString(16);
+    }
+  }
+  return result;
+}
+
+async function sha256Hex(str) {
+  try {
+    if (window.crypto && crypto.subtle && typeof TextEncoder !== "undefined") {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+  } catch {}
+  return sha256Fallback(unescape(encodeURIComponent(str)));
+}
+
+function genSalt() {
+  if (window.crypto && crypto.getRandomValues) {
+    const arr = new Uint8Array(12);
+    crypto.getRandomValues(arr);
+    return Array.from(arr).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  return Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
+
+function genCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Senza 0/O/1/I
+  let out = "";
+  for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return out;
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function copyText(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch {}
+  document.body.removeChild(ta);
+  return ok;
+}
+
+/* ============================================================================
+   GESTIONE TEMA CHIARO / SCURO
+   ============================================================================ */
+let themeMode = localStorage.getItem("fantascopata_theme") || "auto";
+function applyTheme() {
+  if (themeMode === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", themeMode);
+  $("themeBtn").textContent = themeMode === "light" ? "Chiaro" : themeMode === "dark" ? "Scuro" : "Auto";
+}
+$("themeBtn").onclick = () => {
+  if (themeMode === "auto") {
+    const isDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    themeMode = isDark ? "light" : "dark";
+  } else if (themeMode === "light") {
+    themeMode = "dark";
+  } else {
+    themeMode = "light";
+  }
+  try { localStorage.setItem("fantascopata_theme", themeMode); } catch {}
+  applyTheme();
+};
+applyTheme();
+
+/* ============================================================================
+   COSTANTI DI GIOCO (IDENTICHE ALL'ORIGINALE)
+   ============================================================================ */
+const EV = {
+  gol: ["Gol", 3, "Serata finita in bellezza"],
+  app: ["Appuntamento", 1, "Uscita vera, non un kebab alle 4"],
+  sec: ["Secondo appuntamento", 2, "Vi siete pure piaciuti"],
+  num: ["Numero preso", 0.5, "E deve essere quello giusto"],
+  ass: ["Assist", 1, "Da spalla hai fatto segnare un amico"],
+  col: ["Colazione insieme", 1, "Bonus gentiluomo"],
+  pic: ["Due di picche", -0.5, "Rifiuto incassato con stile"],
+  gho: ["Ghostato", -1, "Doppia spunta blu, poi il nulla"],
+  aut: ["Autogol", -2, "Messaggio alla ex dopo mezzanotte"],
+  gia: ["Giallo", -1, "Troppo ubriaco per giocare"],
+  var: ["Ha fatto nomi", -5, "Dettagli o indizi su chi c’era"],
+  ros: ["Rosso", null, "Ha insistito dopo un no: giornata a zero"]
+};
+
+const C = ["#b5103c", "#1d4ed8", "#0f766e", "#7c3aed", "#c2410c", "#111827", "#be185d", "#4d7c0f"];
+
+const seedData = () => ({
+  v: 1,
+  day: 3,
+  sel: 1,
+  id: 100,
+  teams: [
+    { id: 1, n: "Real Materasso" },
+    { id: 2, n: "Atletico Ma Non Troppo" },
+    { id: 3, n: "Borussia Dormimale" }
+  ],
+  players: [
+    ["Il Conte", 1, 140], ["Gigi", 1, 60], ["Bomber", 1, 95],
+    ["Zio", 2, 120], ["Pippo", 2, 40], ["Lungo", 2, 85],
+    ["Tegola", 3, 30], ["Dottore", 3, 150], ["Nano", 3, 70],
+    ["Riserva", 0, 0]
+  ].map(([n, t, c], i) => ({ id: 10 + i, n, t, c })),
+  lin: {
+    1: {
+      1: { s: [10, 11, 12], k: 10 },
+      2: { s: [13, 14, 15], k: 13 },
+      3: { s: [16, 17, 18], k: 17 }
+    }
+  },
+  ev: [
+    [1, 10, "app"], [1, 12, "gol"], [1, 13, "pic"], [1, 17, "num"],
+    [2, 10, "gol"], [2, 14, "aut"], [2, 15, "gol"], [2, 18, "ass"], [2, 17, "gol"],
+    [3, 10, "num"], [3, 12, "gol"], [3, 12, "col"], [3, 11, "gho"], [3, 13, "sec"]
+  ].map(([d, p, e], i) => ({ id: i + 1, d, p, e }))
+});
+
+const emptyData = () => ({ v: 1, day: 1, sel: 0, id: 1, teams: [], players: [], lin: {}, ev: [] });
+const okState = s => s && Array.isArray(s.teams) && Array.isArray(s.players) && Array.isArray(s.ev) && s.lin && s.day > 0 && s.ev.every(e => EV[e.e]);
+
+/* ============================================================================
+   STORAGE UNIFICATO: FIREBASE FIRESTORE + FALLBACK AUTOMATICO LOCALSTORAGE
+   ============================================================================ */
+const SESSION_KEY = "fantascopata_session_v2";
+const LOCAL_USERS_KEY = "fantascopata_local_users_v2";
+const LOCAL_LEAGUES_KEY = "fantascopata_local_leagues_v2";
+
+let useLocalMode = false;
+let db = null;
+let appId = typeof __app_id !== "undefined" ? __app_id : "fantascopata";
+
+function switchToLocalMode() {
+  useLocalMode = true;
+  $("localBanner").hidden = false;
+  updateSyncBadge("local");
+}
+
+function readLocalMap(key) {
+  try { return JSON.parse(localStorage.getItem(key) || "{}"); } catch { return {}; }
+}
+function writeLocalMap(key, obj) {
+  try { localStorage.setItem(key, JSON.stringify(obj)); } catch {}
+}
+
+async function initBackend() {
+  let firebaseConfig = null;
+  if (typeof __firebase_config !== "undefined" && __firebase_config) {
+    try { firebaseConfig = JSON.parse(__firebase_config); } catch {}
+  } else if (GITHUB_FIREBASE_CONFIG.apiKey && !GITHUB_FIREBASE_CONFIG.apiKey.startsWith("INCOLLA_")) {
+    firebaseConfig = GITHUB_FIREBASE_CONFIG;
+  }
+
+  if (!firebaseConfig) {
+    switchToLocalMode();
+    return;
+  }
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    db = getFirestore(app);
+
+    // Autenticazione tecnica trasparente per Firestore
+    if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+      await signInWithCustomToken(auth, __initial_auth_token);
+    } else {
+      try {
+        await signInAnonymously(auth);
+      } catch {
+        // Se l'accesso anonimo non è abilitato sul progetto esterno, proseguiamo comunque
+      }
+    }
+  } catch (err) {
+    console.warn("Firebase non disponibile, passaggio a modalità locale:", err);
+    switchToLocalMode();
+  }
+}
+
+const userDocRef = key => doc(db, "artifacts", appId, "public", "data", "fantascopata_users", key);
+const leagueDocRef = code => doc(db, "artifacts", appId, "public", "data", "fantascopata_leagues", code);
+
+const store = {
+  async getUser(usernameKey) {
+    if (!useLocalMode && db) {
+      try {
+        const snap = await getDoc(userDocRef(usernameKey));
+        return snap.exists() ? snap.data() : null;
+      } catch (err) {
+        console.warn("Errore lettura Firestore, fallback locale:", err);
+        switchToLocalMode();
+      }
+    }
+    return readLocalMap(LOCAL_USERS_KEY)[usernameKey] || null;
+  },
+
+  async saveUser(userObj) {
+    if (!useLocalMode && db) {
+      try {
+        await setDoc(userDocRef(userObj.usernameKey), userObj, { merge: true });
+        return;
+      } catch (err) {
+        console.warn("Errore scrittura Firestore, fallback locale:", err);
+        switchToLocalMode();
+      }
+    }
+    const map = readLocalMap(LOCAL_USERS_KEY);
+    map[userObj.usernameKey] = userObj;
+    writeLocalMap(LOCAL_USERS_KEY, map);
+  },
+
+  async getLeague(code) {
+    if (!useLocalMode && db) {
+      try {
+        const snap = await getDoc(leagueDocRef(code));
+        return snap.exists() ? snap.data() : null;
+      } catch (err) {
+        console.warn("Errore lettura lega Firestore, fallback locale:", err);
+        switchToLocalMode();
+      }
+    }
+    return readLocalMap(LOCAL_LEAGUES_KEY)[code] || null;
+  },
+
+  async saveLeague(leagueObj) {
+    if (!useLocalMode && db) {
+      try {
+        await setDoc(leagueDocRef(leagueObj.code), leagueObj, { merge: true });
+        return;
+      } catch (err) {
+        console.warn("Errore salvataggio lega Firestore, fallback locale:", err);
+        switchToLocalMode();
+      }
+    }
+    const map = readLocalMap(LOCAL_LEAGUES_KEY);
+    map[leagueObj.code] = leagueObj;
+    writeLocalMap(LOCAL_LEAGUES_KEY, map);
+  },
+
+  subscribeLeague(code, onData, onMissing) {
+    if (!useLocalMode && db) {
+      return onSnapshot(leagueDocRef(code), snap => {
+        if (!snap.exists()) onMissing();
+        else onData(snap.data());
+      }, err => {
+        console.warn("Errore onSnapshot, passaggio a locale:", err);
+        switchToLocalMode();
+        const local = readLocalMap(LOCAL_LEAGUES_KEY)[code];
+        if (local) onData(local);
+        else onMissing();
+      });
+    }
+    const local = readLocalMap(LOCAL_LEAGUES_KEY)[code];
+    if (local) onData(local);
+    else onMissing();
+    return () => {};
+  }
+};
+
+/* ============================================================================
+   STATO APPLICAZIONE
+   ============================================================================ */
+let currentUser = null; // { username, usernameKey, salt, passwordHash, leagues: [...] }
+let activeLeague = null; // { code, name, owner, members, stateJson, updatedAt, updatedBy }
+let unsubLeague = null;
+let S = emptyData();
+let tab = "g";
+let curPlayerId = null;
+let authMode = "login";
+
+function updateSyncBadge(mode) {
+  const b = $("syncBadge");
+  if (!activeLeague) { b.hidden = true; return; }
+  b.hidden = false;
+  b.classList.remove("live", "saving");
+  if (useLocalMode || mode === "local") {
+    b.textContent = "Locale";
+  } else if (mode === "saving") {
+    b.textContent = "Salvataggio...";
+    b.classList.add("saving");
+  } else {
+    b.textContent = "● Live";
+    b.classList.add("live");
+  }
+}
+
+function showView(view) {
+  ["loadingView", "authView", "lobbyView", "g", "c", "a", "r"].forEach(id => {
+    $(id).hidden = true;
+  });
+
+  const loggedIn = !!currentUser && view !== "authView" && view !== "loadingView";
+  $("userBar").hidden = !loggedIn;
+  $("mainNav").hidden = view !== "game";
+
+  if (loggedIn) {
+    $("uNameBadge").textContent = "@" + currentUser.username;
+  }
+
+  if (view === "game" && activeLeague) {
+    $("lobbyBtn").hidden = false;
+    $("uLeagueBadge").hidden = false;
+    $("uLeagueBadge").textContent = activeLeague.name;
+    $("copyInviteBtn").hidden = false;
+    $("copyInviteBtn").textContent = "Codice: " + activeLeague.code;
+    updateSyncBadge(useLocalMode ? "local" : "live");
+    drawGame();
+  } else {
+    $("lobbyBtn").hidden = true;
+    $("uLeagueBadge").hidden = true;
+    $("copyInviteBtn").hidden = true;
+    $("syncBadge").hidden = true;
+    if ($(view)) $(view).hidden = false;
+  }
+}
+
+/* ============================================================================
+   LOGICA DI GIOCO (IDENTICA ALL'ORIGINALE)
+   ============================================================================ */
+const P = i => S.players.find(p => p.id == i);
+const T = i => S.teams.find(t => t.id == i);
+const f = x => x.toLocaleString("it-IT", { maximumFractionDigits: 2 });
+const sg = x => x == null ? "0 secco" : (x > 0 ? "+" : "") + f(x);
+const vote = (p, d) => {
+  const e = S.ev.filter(x => x.p == p && x.d == d);
+  return e.some(x => x.e == "ros") ? 0 : e.reduce((a, x) => a + EV[x.e][1], 6);
+};
+const lin = (t, d) => {
+  for (let i = d; i > 0; i--) {
+    const l = S.lin[i]?.[t];
+    if (l) {
+      const s = l.s.filter(p => P(p)?.t == t);
+      return { s, k: s.includes(l.k) ? l.k : s[0] };
+    }
+  }
+  const s = S.players.filter(p => p.t == t).slice(0, 3).map(p => p.id);
+  return { s, k: s[0] };
+};
+const pts = (t, d) => {
+  const l = lin(t, d);
+  return l.s.reduce((a, p) => a + vote(p, d) * (p == l.k ? 1.5 : 1), 0);
+};
+const lastDay = () => Math.max(S.day, ...S.ev.map(e => e.d));
+const spent = t => S.players.filter(p => p.t == t).reduce((a, p) => a + p.c, 0);
+
+const shirt = (c, k) => `<svg viewBox="0 0 84 76" aria-hidden="true"><path d="M28 6 6 18l8 20 9-4v38h38V34l9 4 8-20L56 6q-14 12-28 0z" fill="${c}"/><path d="M50 9v63h11V34l9 4 8-20L56 6z" fill="#0003"/><path d="M42 57C26 45 29 34 36 34q4 0 6 5 2-5 6-5c7 0 10 11-6 23z" fill="#fff"/>${k ? '<circle cx="68" cy="13" r="12" fill="#ffd32a"/><text x="68" y="18" text-anchor="middle" font-size="15" font-weight="700" fill="#2b0714">C</text>' : ""}</svg>`;
+const li = (a, b, c, x = "") => `<div class="li">${x}<div class="g"><b>${a}</b><small>${b}</small></div>${c}</div>`;
+const opt = (l, s) => l.map(o => `<option value="${o.id}"${o.id == s ? " selected" : ""}>${E(o.n)}</option>`).join("");
+
+$("ru").innerHTML = Object.values(EV).map(e => li(e[0], e[2], `<span class="n">${sg(e[1])}</span>`)).join("");
+
+async function saveLeagueState() {
+  if (!activeLeague || !currentUser) return;
+  drawGame();
+  updateSyncBadge("saving");
+  activeLeague.stateJson = JSON.stringify(S);
+  activeLeague.updatedAt = Date.now();
+  activeLeague.updatedBy = currentUser.username;
+  await store.saveLeague(activeLeague);
+  updateSyncBadge(useLocalMode ? "local" : "live");
+}
+
+function drawGame() {
+  if (!activeLeague) return;
+  document.querySelectorAll("#mainNav button").forEach(b => {
+    const s = b.dataset.t === tab;
+    b.setAttribute("aria-selected", s);
+    $(b.dataset.t).hidden = !s;
+  });
+
+  if (!T(S.sel)) S.sel = S.teams[0]?.id || 0;
+  const l = lin(S.sel, S.day);
+  const col = C[Math.max(0, S.teams.findIndex(t => t.id == S.sel)) % 8];
+
+  $("dt").textContent = "Giornata " + S.day;
+  $("prev").disabled = S.day < 2;
+  $("ts").innerHTML = opt(S.teams, S.sel) || '<option value="">Nessuna squadra</option>';
+  $("tp").textContent = f(pts(S.sel, S.day));
+
+  $("field").innerHTML = l.s.map(i => `<button type="button" class="pl" data-p="${i}">${shirt(col, i == l.k)}<b>${E(P(i).n)}</b><span>${f(vote(i, S.day))}</span></button>`).join("") || '<p style="grid-column:1/-1;text-align:center;font-weight:700">Letto vuoto: compra qualcuno all’asta.</p>';
+
+  $("pag").innerHTML = S.players.map(p => li(E(p.n), E(T(p.t)?.n || "Svincolato"), `<span class="n">${f(vote(p.id, S.day))}</span><button type="button" data-p="${p.id}" aria-label="Bonus e malus di ${E(p.n)}">+ / −</button>`)).join("") || "<p>Nessun giocatore: aggiungili dalla scheda Asta.</p>";
+
+  $("log").innerHTML = S.ev.filter(e => e.d == S.day && P(e.p)).reverse().map(e => {
+    const desc = EV[e.e][2] + (e.by ? ` · da @${E(e.by)}` : "");
+    return li(E(P(e.p).n) + ": " + EV[e.e][0], desc, `<span class="n">${sg(EV[e.e][1])}</span><button type="button" class="x" data-del="${e.id}">Annulla</button>`);
+  }).join("") || "<p>Ancora niente. Serata tranquilla.</p>";
+
+  const D = lastDay();
+  const tot = S.teams.map((t, i) => ({
+    t,
+    i,
+    p: Array.from({ length: D }, (_, d) => pts(t.id, d + 1)).reduce((a, b) => a + b, 0)
+  })).sort((a, b) => b.p - a.p);
+  const m = Math.max(1, ...tot.map(x => x.p));
+
+  $("cl").innerHTML = tot.map((x, i) => `<div class="li"><span class="n">${i + 1}</span><div class="g"><b>${E(x.t.n)}</b><div style="height:14px;border-radius:7px;margin-top:6px;background:${C[x.i % 8]};border:1px solid #fff8;width:${Math.max(2, x.p / m * 100)}%"></div></div><span class="n">${f(x.p)}</span></div>`).join("") || "<p>Nessuna squadra.</p>";
+
+  $("bo").innerHTML = S.players.map(p => ({ p, g: S.ev.filter(e => e.p == p.id && e.e == "gol").length })).sort((a, b) => b.g - a.g).map((x, i) => li(E(x.p.n), E(T(x.p.t)?.n || "Svincolato"), `<span class="n">${x.g}</span>`, `<span class="n">${i + 1}</span>`)).join("") || "<p>Nessun giocatore.</p>";
+
+  const fr = S.players.filter(p => !T(p.t));
+  $("ap").innerHTML = opt(fr) || '<option value="">Tutti venduti</option>';
+  const atVal = $("at").value;
+  $("at").innerHTML = opt(S.teams, atVal);
+
+  $("ro").innerHTML = S.teams.map(t => `<div class="box"><div class="row"><h3 class="g">${E(t.n)}</h3><span>${500 - spent(t.id)} crediti</span></div>${S.players.filter(p => p.t == t.id).map(p => li(E(p.n), p.c + " crediti", `<button type="button" class="x" data-free="${p.id}">Svincola</button>`)).join("") || "<p>Rosa vuota.</p>"}<button type="button" class="x" data-dt="${t.id}">Elimina squadra</button></div>`).join("") + (fr.length ? "<h3>Svincolati</h3>" + fr.map(p => li(E(p.n), "Libero", `<button type="button" class="x" data-dp="${p.id}">Togli dalla lega</button>`)).join("") : "");
+}
+
+const openModal = (h, b) => {
+  $("dh").textContent = h;
+  $("db").innerHTML = b;
+  if (!$("dl").open) $("dl").showModal();
+};
+
+const openFormazione = () => {
+  const l = lin(S.sel, S.day);
+  const ps = S.players.filter(p => p.t == S.sel);
+  openModal("Formazione", "<p>Scegli 3 titolari e il capitano.</p>" + (ps.map(p => li(
+    E(p.n),
+    p.id == l.k ? "Capitano" : l.s.includes(p.id) ? "Titolare" : "Panchina",
+    `<button type="button" data-s="${p.id}">${l.s.includes(p.id) ? "Panchina" : "Schiera"}</button>${l.s.includes(p.id) && p.id != l.k ? `<button type="button" data-k="${p.id}">Capitano</button>` : ""}`
+  )).join("") || "<p>Rosa vuota.</p>"));
+};
+
+const setLineup = l => {
+  (S.lin[S.day] ??= {})[S.sel] = l;
+  saveLeagueState();
+  openFormazione();
+};
+
+/* ============================================================================
+   EVENTI UI DEL GIOCO E DELLA LOBBY
+   ============================================================================ */
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const d = b.dataset;
+
+  if (d.t) { tab = d.t; drawGame(); return; }
+  if (d.openLeague) { openLeague(d.openLeague); return; }
+  if (d.leaveLeague) {
+    if (b.dataset.sure) {
+      currentUser.leagues = (currentUser.leagues || []).filter(c => c !== d.leaveLeague);
+      await store.saveUser(currentUser);
+      await drawLobby();
+      showToast("Hai lasciato la lega");
+    } else {
+      b.dataset.sure = "1";
+      b.textContent = "Conferma?";
+    }
+    return;
+  }
+
+  if (!activeLeague) return;
+
+  if (d.p) {
+    curPlayerId = +d.p;
+    openModal(P(curPlayerId).n, Object.entries(EV).map(([k, v]) => `<button type="button" class="ev" data-e="${k}"><span>${v[0]}<small style="font-weight:400">${v[2]}</small></span><b>${sg(v[1])}</b></button>`).join(""));
+  }
+  if (d.e) {
+    S.ev.push({ id: ++S.id, d: S.day, p: curPlayerId, e: d.e, by: currentUser.username });
+    $("dl").close();
+    saveLeagueState();
+  }
+  if (d.del) {
+    S.ev = S.ev.filter(x => x.id != d.del);
+    saveLeagueState();
+  }
+  if (d.free) {
+    P(d.free).t = 0;
+    P(d.free).c = 0;
+    saveLeagueState();
+  }
+  if (d.dp || d.dt) {
+    if (b.dataset.sure) {
+      if (d.dp) {
+        S.ev = S.ev.filter(x => x.p != d.dp);
+        S.players = S.players.filter(p => p.id != d.dp);
+      } else {
+        S.players.forEach(p => { if (p.t == d.dt) p.t = p.c = 0; });
+        S.teams = S.teams.filter(t => t.id != d.dt);
+      }
+      saveLeagueState();
+    } else {
+      b.dataset.sure = "1";
+      b.textContent = "Tocca ancora per confermare";
+    }
+  }
+  if (d.s) {
+    const l = lin(S.sel, S.day), i = +d.s;
+    if (l.s.includes(i)) l.s = l.s.filter(x => x != i);
+    else if (l.s.length < 3) l.s.push(i);
+    else { $("db").querySelector("p").textContent = "Hai già 3 titolari: prima mettine uno in panchina."; return; }
+    setLineup(l);
+  }
+  if (d.k) {
+    const l = lin(S.sel, S.day);
+    l.k = +d.k;
+    setLineup(l);
+  }
+});
+
+$("dx").onclick = () => $("dl").close();
+$("fb").onclick = openFormazione;
+$("prev").onclick = () => { if (S.day > 1) { S.day--; saveLeagueState(); } };
+$("next").onclick = () => { S.day++; saveLeagueState(); };
+$("ts").onchange = e => { S.sel = +e.target.value; saveLeagueState(); };
+
+$("fa").onsubmit = e => {
+  e.preventDefault();
+  const p = P($("ap").value), t = T($("at").value), c = Math.floor(+$("ac").value);
+  const m = x => $("ae").textContent = x;
+  if (!p || !t) return m("Serve un giocatore libero e una squadra.");
+  if (S.players.filter(x => x.t == t.id).length > 4) return m("Rosa piena: massimo 5.");
+  if (!(c > 0) || c > 500 - spent(t.id)) return m("Crediti non validi: ne restano " + (500 - spent(t.id)) + ".");
+  p.t = t.id;
+  p.c = c;
+  saveLeagueState();
+  m(p.n + " va a " + t.n + " per " + c + ".");
+};
+
+$("fp").onsubmit = e => {
+  e.preventDefault();
+  const n = $("np").value.trim();
+  if (n) { S.players.push({ id: ++S.id, n, t: 0, c: 0 }); $("np").value = ""; saveLeagueState(); }
+};
+
+$("ft").onsubmit = e => {
+  e.preventDefault();
+  const n = $("nt").value.trim();
+  if (n) { S.teams.push({ id: ++S.id, n }); $("nt").value = ""; saveLeagueState(); }
+};
+
+const ms = x => $("ms").textContent = x;
+$("cp").onclick = () => {
+  const j = JSON.stringify(S);
+  $("code").value = j;
+  if (copyText(j)) ms("Codice copiato.");
+  else { $("code").select(); ms("Copialo a mano dal riquadro."); }
+};
+
+$("im").onclick = () => {
+  try {
+    const s = JSON.parse($("code").value);
+    if (!okState(s)) throw 0;
+    s.players = s.players.map(p => ({ id: +p.id, n: String(p.n), t: +p.t || 0, c: +p.c || 0 }));
+    s.teams = s.teams.map(t => ({ id: +t.id, n: String(t.n) }));
+    s.ev = s.ev.map(x => ({ id: +x.id, d: +x.d, p: +x.p, e: x.e, by: x.by || "" }));
+    s.day = Math.floor(+s.day);
+    s.id = +s.id || Date.now();
+    S = s;
+    saveLeagueState();
+    ms("Lega caricata e sincronizzata.");
+  } catch {
+    ms("Codice non valido.");
+  }
+};
+
+$("nw").onclick = e => {
+  const b = e.currentTarget;
+  if (b.dataset.ok) {
+    S = emptyData();
+    delete b.dataset.ok;
+    b.textContent = "Svuota e inizia da zero";
+    saveLeagueState();
+    ms("Lega vuota: aggiungi giocatori e squadre.");
+  } else {
+    b.dataset.ok = "1";
+    b.textContent = "Tocca ancora per cancellare tutto";
+  }
+};
+
+/* ============================================================================
+   LOBBY DELLE LEGHE & SINCRONIZZAZIONE REAL-TIME
+   ============================================================================ */
+function closeLeagueListener() {
+  if (unsubLeague) { unsubLeague(); unsubLeague = null; }
+  activeLeague = null;
+}
+
+async function drawLobby() {
+  const codes = currentUser?.leagues || [];
+  if (!codes.length) {
+    $("leaguesList").innerHTML = '<div class="box"><p style="margin:0">Non fai ancora parte di nessuna lega. Creane una qui sotto o inserisci il codice invito di un amico!</p></div>';
+    return;
+  }
+
+  const loaded = await Promise.all(codes.map(async code => {
+    const l = await store.getLeague(code);
+    return l || { code, name: "Lega " + code, members: [] };
+  }));
+
+  $("leaguesList").innerHTML = loaded.map(l => {
+    const count = Array.isArray(l.members) ? l.members.length : 1;
+    const partText = count === 1 ? "1 partecipante" : count + " partecipanti";
+    return `
+      <div class="lcard">
+        <div>
+          <b>${E(l.name)}</b>
+          <div style="margin-top:4px">
+            <span class="badge">${E(l.code)}</span>
+            <small style="display:inline">${partText}</small>
+          </div>
+        </div>
+        <div class="row" style="gap:6px">
+          <button type="button" class="go" data-open-league="${E(l.code)}">Apri</button>
+          <button type="button" class="x" data-leave-league="${E(l.code)}">Lascia</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function openLeague(code) {
+  if (!currentUser) return;
+  closeLeagueListener();
+  tab = "g";
+
+  unsubLeague = store.subscribeLeague(code, data => {
+    activeLeague = data;
+    try {
+      const parsed = JSON.parse(data.stateJson);
+      S = okState(parsed) ? parsed : emptyData();
+    } catch {
+      S = emptyData();
+    }
+    showView("game");
+  }, () => {
+    showToast("Lega non trovata");
+    closeLeagueListener();
+    drawLobby();
+    showView("lobbyView");
+  });
+}
+
+$("copyInviteBtn").onclick = () => {
+  if (!activeLeague) return;
+  const btn = $("copyInviteBtn");
+  copyText(activeLeague.code);
+  btn.textContent = "Copiato!";
+  showToast("Codice " + activeLeague.code + " copiato negli appunti");
+  setTimeout(() => {
+    if (activeLeague) btn.textContent = "Codice: " + activeLeague.code;
+  }, 1500);
+};
+
+$("lobbyBtn").onclick = async () => {
+  closeLeagueListener();
+  await drawLobby();
+  showView("lobbyView");
+};
+
+$("createForm").onsubmit = async e => {
+  e.preventDefault();
+  if (!currentUser) return;
+  const name = $("newLeagueName").value.trim();
+  const useSeed = $("useSeed").checked;
+  const msg = $("createMsg");
+  msg.textContent = "";
+  if (!name) return;
+
+  const code = genCode();
+  const initialState = useSeed ? seedData() : emptyData();
+  const leagueObj = {
+    code,
+    name,
+    owner: currentUser.username,
+    members: [currentUser.username],
+    stateJson: JSON.stringify(initialState),
+    updatedAt: Date.now(),
+    updatedBy: currentUser.username
+  };
+
+  await store.saveLeague(leagueObj);
+  currentUser.leagues = [code, ...(currentUser.leagues || []).filter(c => c !== code)];
+  await store.saveUser(currentUser);
+  $("newLeagueName").value = "";
+  showToast("Lega creata! Codice: " + code);
+  openLeague(code);
+};
+
+$("joinForm").onsubmit = async e => {
+  e.preventDefault();
+  if (!currentUser) return;
+  const code = $("joinCode").value.trim().toUpperCase();
+  const msg = $("joinMsg");
+  msg.textContent = "";
+  if (code.length !== 6) {
+    msg.textContent = "Il codice invito deve essere di 6 caratteri.";
+    return;
+  }
+
+  const league = await store.getLeague(code);
+  if (!league) {
+    msg.textContent = "Nessuna lega trovata con il codice " + code + ".";
+    return;
+  }
+
+  const members = Array.isArray(league.members) ? league.members : [];
+  if (!members.includes(currentUser.username)) {
+    members.push(currentUser.username);
+    league.members = members;
+    await store.saveLeague(league);
+  }
+  currentUser.leagues = [code, ...(currentUser.leagues || []).filter(c => c !== code)];
+  await store.saveUser(currentUser);
+  $("joinCode").value = "";
+  showToast("Sei entrato in " + league.name + "!");
+  openLeague(code);
+};
+
+/* ============================================================================
+   AUTENTICAZIONE: SOLO NOME UTENTE + PASSWORD
+   ============================================================================ */
+function setAuthMode(mode) {
+  authMode = mode;
+  $("tabLogin").setAttribute("aria-selected", mode === "login");
+  $("tabSignup").setAttribute("aria-selected", mode === "signup");
+  $("authSubmit").textContent = mode === "login" ? "Accedi" : "Registrati";
+  $("authPass").autocomplete = mode === "login" ? "current-password" : "new-password";
+  $("authErr").textContent = "";
+}
+$("tabLogin").onclick = () => setAuthMode("login");
+$("tabSignup").onclick = () => setAuthMode("signup");
+
+$("pwToggle").onclick = () => {
+  const inp = $("authPass");
+  const show = inp.type === "password";
+  inp.type = show ? "text" : "password";
+  $("pwToggle").setAttribute("aria-label", show ? "Nascondi password" : "Mostra password");
+  $("eyeIcon").innerHTML = show
+    ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+    : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+};
+
+$("authForm").onsubmit = async e => {
+  e.preventDefault();
+  const username = $("authUser").value.trim();
+  const password = $("authPass").value;
+  const errEl = $("authErr");
+  errEl.textContent = "";
+
+  if (username.length < 3) {
+    errEl.textContent = "Il nome utente deve avere almeno 3 caratteri.";
+    return;
+  }
+  if (username.length > 20 || !/^[a-zA-Z0-9._-]+$/.test(username)) {
+    errEl.textContent = "Usa solo lettere, numeri, punto, trattino o underscore (max 20 caratteri).";
+    return;
+  }
+  if (password.length < 4) {
+    errEl.textContent = "La password deve avere almeno 4 caratteri.";
+    return;
+  }
+
+  const usernameKey = username.toLowerCase();
+  $("authSubmit").disabled = true;
+
+  try {
+    const existing = await store.getUser(usernameKey);
+
+    if (authMode === "signup") {
+      if (existing) {
+        errEl.textContent = "Nome utente già in uso.";
+        return;
+      }
+      const salt = genSalt();
+      const passwordHash = await sha256Hex(salt + ":" + password);
+      const newUser = {
+        username,
+        usernameKey,
+        salt,
+        passwordHash,
+        leagues: [],
+        createdAt: Date.now()
+      };
+      await store.saveUser(newUser);
+      currentUser = newUser;
+    } else {
+      if (!existing) {
+        errEl.textContent = "Nome utente o password errati.";
+        return;
+      }
+      const checkHash = await sha256Hex(existing.salt + ":" + password);
+      if (checkHash !== existing.passwordHash) {
+        errEl.textContent = "Nome utente o password errati.";
+        return;
+      }
+      currentUser = existing;
+    }
+
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        usernameKey: currentUser.usernameKey,
+        passwordHash: currentUser.passwordHash
+      }));
+    } catch {}
+
+    $("authPass").value = "";
+    await drawLobby();
+    showView("lobbyView");
+  } catch (err) {
+    console.error(err);
+    errEl.textContent = "Si è verificato un errore. Riprova.";
+  } finally {
+    $("authSubmit").disabled = false;
+  }
+};
+
+$("logoutBtn").onclick = () => {
+  closeLeagueListener();
+  currentUser = null;
+  try { localStorage.removeItem(SESSION_KEY); } catch {}
+  showView("authView");
+};
+
+/* ============================================================================
+   AVVIO APPLICAZIONE & RIPRISTINO SESSIONE
+   ============================================================================ */
+async function boot() {
+  await initBackend();
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    if (saved && saved.usernameKey && saved.passwordHash) {
+      const user = await store.getUser(saved.usernameKey);
+      if (user && user.passwordHash === saved.passwordHash) {
+        currentUser = user;
+        await drawLobby();
+        showView("lobbyView");
+        return;
+      }
+    }
+  } catch {}
+
+  showView("authView");
+}
+
+boot();
+</script>
+</body>
+</html>
